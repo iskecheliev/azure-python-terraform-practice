@@ -17,3 +17,7 @@ output "servicebus_fqdn" {
 output "queue_name" {
   value = azurerm_servicebus_queue.orders.name
 }
+
+output "topic_name" {
+  value = azurerm_servicebus_topic.order_events.name
+}
