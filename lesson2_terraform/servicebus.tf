@@ -29,3 +29,23 @@ resource "azurerm_role_assignment" "me_sb_receiver" {
   role_definition_name = "Azure Service Bus Data Receiver"
   principal_id         = var.blob_user_principal_id
 }
+
+
+# 9. Topic: one message in, a copy to every subscription
+resource "azurerm_servicebus_topic" "order_events" {
+  name         = "order-events"
+  namespace_id = azurerm_servicebus_namespace.sb.id
+}
+
+# 10. Subscriptions: each one is like its own queue on the topic
+resource "azurerm_servicebus_subscription" "billing" {
+  name               = "billing"
+  topic_id           = azurerm_servicebus_topic.order_events.id
+  max_delivery_count = 5
+}
+
+resource "azurerm_servicebus_subscription" "shipping" {
+  name               = "shipping"
+  topic_id           = azurerm_servicebus_topic.order_events.id
+  max_delivery_count = 5
+}
