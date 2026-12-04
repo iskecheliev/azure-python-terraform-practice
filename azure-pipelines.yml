@@ -14,7 +14,7 @@ pr:
 pool:
   name: Self-Hosted-Linux
   demands:
-    - Agent.Name -equals hyper-v-dev-agent
+    - Agent.Name -equals hyper-v-prod-agent
 
 variables:
   TF_VERSION: '1.12.2'
