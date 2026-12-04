@@ -14,6 +14,7 @@ pr:
 pool:
   name: Self-Hosted-Linux
   demands:
+  #----TODO: TEMPORARY (4 Dec): dev agent offline. Switch back to hyper-v-dev-agent when the dev server is up.
     - Agent.Name -equals hyper-v-prd-agent
 
 variables:
@@ -62,6 +63,7 @@ stages:
                 export ARM_USE_OIDC=true
                 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
                 export TF_VAR_blob_user_principal_id=$(blobUserPrincipalId)
+                export TF_VAR_sb_consumer_principal_id=$(sbConsumerPrincipalId)
                 terraform init -input=false
                 terraform plan -input=false -out=tfplan          # hint: save the plan to a file named tfplan
 
