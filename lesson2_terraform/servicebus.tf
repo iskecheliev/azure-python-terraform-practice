@@ -49,3 +49,10 @@ resource "azurerm_servicebus_subscription" "shipping" {
   topic_id           = azurerm_servicebus_topic.order_events.id
   max_delivery_count = 5
 }
+# 11. Data role for the consumer container: receive from the orders queue only
+resource "azurerm_role_assignment" "sb_consumer_receiver" {
+  scope                = azurerm_servicebus_queue.orders.id
+  role_definition_name = "Azure Service Bus Data Receiver"
+  principal_id         = var.sb_consumer_principal_id
+  principal_type       = "ServicePrincipal"
+}
