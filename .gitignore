@@ -16,3 +16,6 @@ crash.log
 
 # Mac
 .DS_Store
+
+# Secrets for docker run --env-file (never commit)
+.env
