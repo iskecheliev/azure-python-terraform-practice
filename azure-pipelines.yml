@@ -14,8 +14,7 @@ pr:
 pool:
   name: Self-Hosted-Linux
   demands:
-  #----TODO: TEMPORARY (4 Dec): dev agent offline. Switch back to hyper-v-dev-agent when the dev server is up.
-    - Agent.Name -equals hyper-v-prd-agent
+    - Agent.Name -equals hyper-v-dev-agent
 
 variables:
   TF_VERSION: '1.12.2'
