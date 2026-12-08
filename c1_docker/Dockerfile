@@ -7,12 +7,18 @@ ENV PYTHONUNBUFFERED=1
 # All following commands run in this folder inside the image (it is created if missing)
 WORKDIR /app
 
+#Create an unprivileged user: no password, fixed userID
+RUN useradd --create-home --uid 10001 appuser
+
 # Copy ONLY the requirements first, then install them
-COPY requirements.txt .
+COPY --chmod=644 requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Now copy the code
-COPY consumer.py .
+COPY  --chmod=644 consumer.py .
+
+#User account 
+USER appuser
 
 # The command the container runs when it starts
 CMD ["python", "consumer.py"]
