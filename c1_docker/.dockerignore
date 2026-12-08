@@ -1,0 +1,6 @@
+# Secrets must never reach the build
+.env
+
+# Python cache files (useless in the image)
+__pycache__/
+*.pyc
