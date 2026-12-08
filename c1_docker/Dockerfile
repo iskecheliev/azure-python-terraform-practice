@@ -11,12 +11,14 @@ WORKDIR /app
 RUN useradd --create-home --uid 10001 appuser
 
 # Copy ONLY the requirements first, then install them
-COPY requirements.txt .
+COPY --chmod=644 requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Now copy the code
+COPY  --chmod=644 consumer.py .
+
+#User account 
 USER appuser
-COPY consumer.py .
 
 # The command the container runs when it starts
 CMD ["python", "consumer.py"]
