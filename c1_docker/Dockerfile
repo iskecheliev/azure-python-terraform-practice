@@ -1,24 +1,34 @@
-# Base image: the official Python image, "slim" variant (smaller), same version as your Mac
-FROM python:3.14-slim
+# ---------- Stage 1: builder (installs the packages, is thrown away) ----------
+FROM python:3.14-slim AS builder
 
-# Print output immediately instead of buffering it (otherwise `docker logs` can look empty)
-ENV PYTHONUNBUFFERED=1
+# A virtual environment = one folder that holds all installed packages
+RUN python -m venv /opt/venv
+# Put the venv first in PATH, so "pip" and "python" mean the venv's copies
+ENV PATH="/opt/venv/bin:$PATH"
 
-# All following commands run in this folder inside the image (it is created if missing)
-WORKDIR /app
-
-#Create an unprivileged user: no password, fixed userID
-RUN useradd --create-home --uid 10001 appuser
-
-# Copy ONLY the requirements first, then install them
-COPY --chmod=644 requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Now copy the code
-COPY  --chmod=644 consumer.py .
 
-#User account 
+# ---------- Stage 2: runtime (the image you ship) ----------
+FROM python:3.14-slim
+
+ENV PYTHONUNBUFFERED=1
+# The runtime stage needs the same PATH, or "python" would not find the packages
+ENV PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+
+# Create an unprivileged user: no password, fixed user ID
+RUN useradd --create-home --uid 10001 appuser
+
+# Take ONLY the finished venv from the builder stage
+COPY --from=builder /opt/venv/ /opt/venv/
+
+# Now copy the code
+COPY --chmod=644 consumer.py .
+
+# Run as the unprivileged user
 USER appuser
 
-# The command the container runs when it starts
 CMD ["python", "consumer.py"]
