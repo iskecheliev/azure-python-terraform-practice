@@ -21,3 +21,7 @@ output "queue_name" {
 output "topic_name" {
   value = azurerm_servicebus_topic.order_events.name
 }
+
+output "acr_login_server" {
+  value = azurerm_container_registry.acr.login_server
+}
