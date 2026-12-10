@@ -26,7 +26,9 @@ RUN useradd --create-home --uid 10001 appuser
 COPY --from=builder /opt/venv/ /opt/venv/
 
 # Now copy the code
-COPY --chmod=644 consumer.py .
+COPY consumer.py .
+# Read-only for everyone except root (the older builder has no COPY --chmod)
+RUN chmod 644 consumer.py
 
 # Run as the unprivileged user
 USER appuser
