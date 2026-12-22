@@ -11,7 +11,7 @@ resource "azurerm_container_app" "consumer" {
   name                         = "ca-sb-consumer"
   container_app_environment_id = azurerm_container_app_environment.env.id
   resource_group_name          = azurerm_resource_group.rg.name
-  revision_mode                = "Single" # one active version at a time (Part B switches to "Multiple")
+  revision_mode                = "Multiple"
 
   # Attach the same managed identity as in ACI
   identity {
@@ -26,8 +26,9 @@ resource "azurerm_container_app" "consumer" {
   }
 
   template {
-    min_replicas = 1 # always 1 running (Part C: 0 = scale to zero)
-    max_replicas = 1
+    revision_suffix = "v2" # readable name : ca-sb-consumer--v2
+    min_replicas    = 1    # always 1 running (Part C: 0 = scale to zero)
+    max_replicas    = 1
 
     container {
       name   = "consumer"
