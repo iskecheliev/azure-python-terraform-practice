@@ -4,6 +4,10 @@ resource "azurerm_container_app_environment" "env" {
   name                = "cae-tfpractice-${random_string.suffix.result}"
   resource_group_name = azurerm_resource_group.rg.name
   location            = azurerm_resource_group.rg.location
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 # The consumer app inside that environment
@@ -12,6 +16,7 @@ resource "azurerm_container_app" "consumer" {
   container_app_environment_id = azurerm_container_app_environment.env.id
   resource_group_name          = azurerm_resource_group.rg.name
   revision_mode                = "Multiple"
+  workload_profile_name        = "Consumption"
 
   # Attach the same managed identity as in ACI
   identity {
