@@ -15,7 +15,7 @@ resource "azurerm_container_app" "consumer" {
   name                         = "ca-sb-consumer"
   container_app_environment_id = azurerm_container_app_environment.env.id
   resource_group_name          = azurerm_resource_group.rg.name
-  revision_mode                = "Multiple"
+  revision_mode                = "Single"
   workload_profile_name        = "Consumption"
 
   # Attach the same managed identity as in ACI
@@ -31,9 +31,21 @@ resource "azurerm_container_app" "consumer" {
   }
 
   template {
-    revision_suffix = "v2" # readable name : ca-sb-consumer--v2
-    min_replicas    = 1    # always 1 running (Part C: 0 = scale to zero)
-    max_replicas    = 1
+    revision_suffix = "v3" # blank 1: a new name (think of Q3)
+    min_replicas    = 0    # blank 2: nothing runs while the queue is empty
+    max_replicas    = 3    # never more than 3 copies
+
+    custom_scale_rule {
+      name             = "orders-queue"
+      custom_rule_type = "azure-servicebus"                         # KEDA's name for this kind of check
+      identity_id      = azurerm_user_assigned_identity.consumer.id # KEDA logs in as this identity
+
+      metadata = {
+        namespace    = azurerm_servicebus_namespace.sb.name
+        queueName    = azurerm_servicebus_queue.orders.name
+        messageCount = "5" # one replica per 5 waiting messages
+      }
+    }
 
     container {
       name   = "consumer"
