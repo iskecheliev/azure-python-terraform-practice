@@ -12,13 +12,18 @@ resource "azurerm_container_app" "web" {
     target_port      = 8080 # the port the program in the container listens on
 
     traffic_weight {
-      latest_revision = true
-      percentage      = 100
+      revision_suffix = "v1" # the old revision, by name
+      percentage      = 80
+    }
+
+    traffic_weight {
+      latest_revision = true # the newest revision, which will be v2
+      percentage      = 20
     }
   }
 
   template {
-    revision_suffix = "v1"
+    revision_suffix = "v2"
     min_replicas    = 1
     max_replicas    = 1
 
@@ -30,7 +35,7 @@ resource "azurerm_container_app" "web" {
 
       env {
         name  = "APP_VERSION"
-        value = "v1"
+        value = "v2"
       }
 
       # Replaces the image's own start command: a web server that answers with APP_VERSION
