@@ -24,7 +24,8 @@ pool:
 
 variables:
   IMAGE: sb-consumer
-
+  TRIVY_VERSION: '0.77.0'
+  TRIVY_SHA256: 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6'
 steps:
   - checkout: self
 
@@ -38,3 +39,15 @@ steps:
 
   - script: docker images $(IMAGE)
     displayName: 'Show the image'
+
+  - script: |
+      set -e
+      cd $(Agent.TempDirectory)
+      curl -fsSLo trivy.tar.gz https://github.com/aquasecurity/trivy/releases/download/v$(TRIVY_VERSION)/trivy_$(TRIVY_VERSION)_Linux-64bit.tar.gz
+      echo "$(TRIVY_SHA256)  trivy.tar.gz" | sha256sum -c -
+      tar -xzf trivy.tar.gz trivy
+    displayName: 'Install Trivy $(TRIVY_VERSION)'
+
+  - script: $(Agent.TempDirectory)/trivy image --image-src docker --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 $(IMAGE):$(Build.BuildId)
+    displayName: 'Scan the image'
+    # blank: the full image name and tag, exactly as in the build step
