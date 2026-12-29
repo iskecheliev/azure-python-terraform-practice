@@ -48,6 +48,6 @@ steps:
       tar -xzf trivy.tar.gz trivy
     displayName: 'Install Trivy $(TRIVY_VERSION)'
 
-  - script: $(Agent.TempDirectory)/trivy image --image-src docker --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 $(IMAGE):$(Build.BuildId)
+  - script: $(Agent.TempDirectory)/trivy image --image-src docker --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 $(IMAGE):$(Build.BuildId)
     displayName: 'Scan the image'
     # blank: the full image name and tag, exactly as in the build step
