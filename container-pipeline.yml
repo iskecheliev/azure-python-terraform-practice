@@ -1,0 +1,40 @@
+# Builds the consumer image. Runs only when the container code changes.
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include: # new: ignore changes in other folders
+      - c1_docker
+      - container-pipeline.yml
+
+pr:
+  branches:
+    include:
+      - main # blank 1: PRs that want to merge into which branch?
+  paths:
+    include:
+      - c1_docker
+      - container-pipeline.yml
+
+pool:
+  name: Self-Hosted-Linux
+  demands:
+    - Agent.Name -equals hyper-v-dev-agent # Docker is installed on this server
+
+variables:
+  IMAGE: sb-consumer
+
+steps:
+  - checkout: self
+
+  - script: docker version
+    displayName: 'Show Docker version'
+
+  - script: docker build -t $(IMAGE):$(Build.BuildId) ./c1_docker
+    displayName: 'Build image'
+    # blank 2: the variable with the run's unique ID (from my last message)
+    # blank 3: the build context = the folder with the Dockerfile
+
+  - script: docker images $(IMAGE)
+    displayName: 'Show the image'
