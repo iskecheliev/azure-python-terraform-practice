@@ -7,7 +7,7 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip
 
 
 # ---------- Stage 2: runtime (the image you ship) ----------
@@ -18,7 +18,8 @@ ENV PYTHONUNBUFFERED=1
 ENV PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
-
+# The app never needs pip, so remove the base image's copy
+RUN pip uninstall -y pip
 # Create an unprivileged user: no password, fixed user ID
 RUN useradd --create-home --uid 10001 appuser
 
