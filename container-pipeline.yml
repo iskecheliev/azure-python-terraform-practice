@@ -73,4 +73,7 @@ steps:
         docker push $(ACR_NAME).azurecr.io/$(IMAGE):$(Build.BuildId)
         docker logout $(ACR_NAME).azurecr.io
     # blank 3: the same tag as in the build step
+  - script: docker image rm $(IMAGE):$(Build.BuildId) $(ACR_NAME).azurecr.io/$(IMAGE):$(Build.BuildId) || true
+    displayName: 'Delete the local image'
+    condition: always()
   
