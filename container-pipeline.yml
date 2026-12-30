@@ -53,6 +53,11 @@ steps:
   - script: $(Agent.TempDirectory)/trivy image --image-src docker --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 $(IMAGE):$(Build.BuildId)
     displayName: 'Scan the image'
     # blank: the full image name and tag, exactly as in the build step
+
+  - script: docker run --rm $(IMAGE):$(Build.BuildId) python -c "import azure.identity, azure.servicebus; print('Packages OK')"
+    displayName: 'Smoke test'
+    # blank: the same tag as in the build step
+    
   - task: AzureCLI@2
     displayName: 'Push the image'
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
