@@ -1,0 +1,50 @@
+# Deploys the function code. Runs only when the function changes.
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - lesson5_function
+      - function-pipeline.yml
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - lesson5_function
+      - function-pipeline.yml
+
+pool:
+  name: Self-Hosted-Linux
+  demands:
+    - Agent.Name -equals hyper-v-dev-agent
+
+variables:
+  APP_NAME: func-tfpractice-6epyt1
+  RG_NAME: rg-tf-sdk-practice
+  ZIP_FILE: $(Agent.TempDirectory)/function.zip
+
+steps:
+  - checkout: self
+
+  - script: python3 -m py_compile lesson5_function/*.py
+    displayName: 'Python syntax check'
+
+  - script: python3 -m zipfile -c $(ZIP_FILE) function_app.py host.json requirements.txt
+    workingDirectory: lesson5_function   # blank 1: the folder with these three files
+    displayName: 'Zip the code'
+
+  - task: AzureCLI@2
+    displayName: 'Deploy the function'
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))   # blank 2: main only
+    inputs:
+      azureSubscription: 'sc-azure-course'   # blank 3: your service connection
+      scriptType: 'bash'
+      scriptLocation: 'inlineScript'
+      inlineScript: |
+        set -e
+        az functionapp config appsettings delete --name $(APP_NAME) --resource-group $(RG_NAME) --setting-names AzureWebJobsStorage -o none
+        az functionapp deployment source config-zip --name $(APP_NAME) --resource-group $(RG_NAME) --src $(ZIP_FILE) --build-remote true
