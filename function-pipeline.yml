@@ -19,8 +19,7 @@ pr:
 
 pool:
   name: Self-Hosted-Linux
-  demands:
-    - Agent.Name -equals hyper-v-dev-agent
+  
 
 variables:
   APP_NAME: func-tfpractice-6epyt1
