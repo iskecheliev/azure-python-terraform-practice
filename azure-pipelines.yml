@@ -27,12 +27,9 @@ stages:
         steps:
           - checkout: self
 
-          - script: |
-              curl -sSLo terraform.zip https://releases.hashicorp.com/terraform/$(TF_VERSION)/terraform_$(TF_VERSION)_linux_amd64.zip
-              python3 -m zipfile -e terraform.zip $(Agent.TempDirectory)/tf
-              chmod +x $(Agent.TempDirectory)/tf/terraform
-              echo "##vso[task.prependpath]$(Agent.TempDirectory)/tf"
-            displayName: 'Install Terraform $(TF_VERSION)'
+          - template: templates/install-terraform.yml
+            parameters:
+              version: $(TF_VERSION)
 
           - script: terraform fmt -check -recursive
             displayName: 'Terraform format check'
@@ -86,12 +83,9 @@ stages:
                 - download: current                          # artifacts from THIS run
                   artifact: tfplan
 
-                - script: |
-                    curl -sSLo terraform.zip https://releases.hashicorp.com/terraform/$(TF_VERSION)/terraform_$(TF_VERSION)_linux_amd64.zip
-                    python3 -m zipfile -e terraform.zip $(Agent.TempDirectory)/tf
-                    chmod +x $(Agent.TempDirectory)/tf/terraform
-                    echo "##vso[task.prependpath]$(Agent.TempDirectory)/tf"
-                  displayName: 'Install Terraform $(TF_VERSION)'
+                - template: templates/install-terraform.yml
+                  parameters:
+                    version: $(TF_VERSION)
 
                 - task: AzureCLI@2
                   displayName: 'Terraform apply'
