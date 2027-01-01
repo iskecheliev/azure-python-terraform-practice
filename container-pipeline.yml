@@ -7,6 +7,7 @@ trigger:
     include: # new: ignore changes in other folders
       - c1_docker
       - container-pipeline.yml
+      - templates/variables.yml
 
 pr:
   branches:
@@ -16,6 +17,7 @@ pr:
     include:
       - c1_docker
       - container-pipeline.yml
+      - templates/variables.yml
 
 pool:
   name: Self-Hosted-Linux
@@ -23,10 +25,15 @@ pool:
     - Agent.Name -equals hyper-v-dev-agent # Docker is installed on this server
 
 variables:
-  IMAGE: sb-consumer
-  TRIVY_VERSION: '0.77.0'
-  TRIVY_SHA256: 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6'
-  ACR_NAME: acrtfpractice6epyt1
+- template: templates/variables.yml
+- name: IMAGE
+  value: sb-consumer
+- name: TRIVY_VERSION
+  value: '0.77.0'
+- name: TRIVY_SHA256
+  value: 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6'
+- name: ACR_NAME
+  value: acrtfpractice6epyt1
 
 steps:
   - checkout: self
@@ -63,7 +70,7 @@ steps:
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     # blank 1: the full name of the main branch, as in your Apply stage
     inputs:
-      azureSubscription: 'sc-azure-course' # blank 2: your service connection
+      azureSubscription: ${{ variables.SERVICE_CONNECTION }} # blank 2: your service connection
       scriptType: 'bash'
       scriptLocation: 'inlineScript'
       inlineScript: |
