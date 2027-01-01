@@ -16,7 +16,9 @@ pool:
   
 
 variables:
-  TF_VERSION: '1.12.2'
+- template: templates/variables.yml
+- name: TF_VERSION
+  value: '1.12.2'
 
 stages:
   # ---------- Stage 1: checks + plan (PRs and main) ----------
@@ -46,7 +48,7 @@ stages:
           - task: AzureCLI@2
             displayName: 'Terraform plan'
             inputs:
-              azureSubscription: 'sc-azure-course'
+              azureSubscription: ${{ variables.SERVICE_CONNECTION }}
               scriptType: 'bash'
               scriptLocation: 'inlineScript'
               addSpnToEnvironment: true
@@ -90,7 +92,7 @@ stages:
                 - task: AzureCLI@2
                   displayName: 'Terraform apply'
                   inputs:
-                    azureSubscription: 'sc-azure-course'
+                    azureSubscription: ${{variables.SERVICE_CONNECTION}}
                     scriptType: 'bash'
                     scriptLocation: 'inlineScript'
                     addSpnToEnvironment: true

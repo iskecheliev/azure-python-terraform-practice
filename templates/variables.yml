@@ -1,0 +1,3 @@
+variables:
+  - name: SERVICE_CONNECTION
+    value: sc-azure-course

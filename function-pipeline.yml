@@ -7,6 +7,7 @@ trigger:
     include:
       - lesson5_function
       - function-pipeline.yml
+      - templates/variables.yml
 
 pr:
   branches:
@@ -16,15 +17,20 @@ pr:
     include:
       - lesson5_function
       - function-pipeline.yml
+      - templates/variables.yml
 
 pool:
   name: Self-Hosted-Linux
   
 
 variables:
-  APP_NAME: func-tfpractice-6epyt1
-  RG_NAME: rg-tf-sdk-practice
-  ZIP_FILE: $(Agent.TempDirectory)/function.zip
+- template: templates/variables.yml
+- name: APP_NAME
+  value: func-tfpractice-6epyt1
+- name: RG_NAME
+  value: rg-tf-sdk-practice
+- name: ZIP_FILE
+  value: $(Agent.TempDirectory)/function.zip
 
 steps:
   - checkout: self
@@ -40,7 +46,7 @@ steps:
     displayName: 'Deploy the function'
     condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))   # blank 2: main only
     inputs:
-      azureSubscription: 'sc-azure-course'   # blank 3: your service connection
+      azureSubscription: ${{ variables.SERVICE_CONNECTION }} # blank 3: your service connection
       scriptType: 'bash'
       scriptLocation: 'inlineScript'
       inlineScript: |
